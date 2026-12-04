@@ -1,25 +1,50 @@
-# Claude Code Template
+# Kenzan! FAQ viewer
 
-A starter repository preconfigured for [Claude Code](https://claude.com/claude-code): settings, a session-handoff workflow, ignore rules, and LF line endings from the first commit.
+The *Ryuu ga Gotoku Kenzan!* F.A.Q. / Walkthrough by Patrick Coffman (version 1.5, 2008), turned from 14,655 lines of 80-column plain text into one web page that is easy to read and navigate: section menus, find, reflowed paragraphs, and adjustable text size and width.
 
-## What's included
+**Read it:** <https://kongkrit.github.io/kenzan-faq/>, or open `index.html` from a clone. The FAQ text is Patrick Coffman's; this repo only changes how it is displayed.
 
-| File | Purpose |
-|------|---------|
-| `.claude/settings.json` | Claude Code settings (`model: opus`, `effortLevel: xhigh`), a permission allowlist, and a `SessionStart` hook that prints `.claude/PROGRESS.md` into context. |
-| `.claude/skills/wrapup/SKILL.md` | `/wrapup` — rewrites `.claude/PROGRESS.md` as a handoff for the work since the previous one, then commits. |
-| `.claude/CLAUDE.md` | Project instructions Claude Code loads every session: code principles, explanation style, conventions, environment. Edit to fit your project. |
-| `.claude/PROGRESS.md` | Latest session handoff, maintained by `/wrapup`; earlier ones: `git log --follow -p -- .claude/PROGRESS.md`. |
-| `.gitignore` | OS cruft, Python/Node build artifacts, editor files. |
-| `.gitattributes` | LF line endings; binary file types. |
+## Build and check
 
-## Usage
+<details>
+<summary>Build, integrity checks, browser tests</summary>
+<br>
 
-1. Click **Use this template** on GitHub, or clone the repo.
-2. Delete what you don't need and start building.
-3. Adjust `.claude/settings.json` to taste ([settings docs](https://code.claude.com/docs/en/settings)). Personal overrides go in `.claude/settings.local.json`, which is gitignored.
+`index.html` is generated: change `scripts/` and rebuild, never the page itself. The scripts need only Python's standard library; [uv](https://docs.astral.sh/uv/) runs them and fetches Playwright for the browser tests.
+
+```bash
+uv run scripts/build.py                                # src/faq.txt + scripts/template.html -> index.html
+uv run scripts/check.py                                # text integrity + monospace report
+uv run --with playwright playwright install chromium   # one-time: the browser for the tests
+uv run --with playwright scripts/check.py --browser    # also headless-browser tests
+```
+
+On Linux, if Chromium can't start for missing system libraries, add `--with-deps` to the install line (it runs `sudo apt`).
+
+</details>
+
+## Layout
+
+<details>
+<summary>Source text, scripts, built page, Claude Code setup</summary>
+<br>
+
+| Path | What it is |
+|------|------------|
+| `src/faq.txt` | The original FAQ text, unedited. |
+| `scripts/build.py` | Parses the text and fills the template. |
+| `scripts/template.html` | All CSS and JS of the page. |
+| `scripts/check.py` | Text-integrity check, monospace report, and browser tests. |
+| `index.html` | The built page, served by GitHub Pages. |
+| `.claude/` | Claude Code settings, project instructions (`CLAUDE.md`), and the `/wrapup` session-handoff skill. |
+
+</details>
 
 ## Development setup (Debian 13)
+
+<details>
+<summary>Base toolchain, uv, more tools, Python, Docker</summary>
+<br>
 
 `docker` is assumed installed. Base toolchain:
 
@@ -64,3 +89,5 @@ docker buildx create --name multiarch --driver docker-container --bootstrap --us
 On Apple Silicon with OrbStack, emulation is built in, so only the second line is needed.
 
 **Not used.** `node`/`npm` (serve static content with `python3 -m http.server`) and the .NET SDK.
+
+</details>
