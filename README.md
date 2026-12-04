@@ -2,7 +2,7 @@
 
 The *Ryuu ga Gotoku Kenzan!* F.A.Q. / Walkthrough by Patrick Coffman (version 1.5, 2008), turned from 14,655 lines of 80-column plain text into one web page that is easy to read and navigate: section menus, find, reflowed paragraphs, and adjustable text size and width.
 
-**Read it:** <https://kongkrit.github.io/kenzan-faq/>, or open `index.html` from a clone. The FAQ text is Patrick Coffman's; this repo only changes how it is displayed.
+**Read it:** <https://kongkrit.github.io/kenzan-faq/>, or open `index.html` from a clone. This repo only changes how the FAQ is displayed; see [License](#license) for who owns what.
 
 ## Build and check
 
@@ -43,6 +43,7 @@ On the Debian 13 dev VM the plain install works (checked 2026-12-04, Chromium 15
 | `.claude/rules/markdown.md` | How `README.md` and `docs/` fold their `##` sections. Claude Code loads it by itself when working on those files. |
 | `.claude/PROGRESS.md` | The latest session handoff, written by `/wrapup`. |
 | `.gitignore`, `.gitattributes` | Ignore rules; line endings and binary file types. |
+| `LICENSE` | The MIT License text; what it covers is under [License](#license). |
 
 </details>
 
@@ -98,3 +99,7 @@ On Apple Silicon with OrbStack, emulation is built in, so only the second line i
 **Not used.** `node`/`npm` (serve static content with `python3 -m http.server`) and the .NET SDK.
 
 </details>
+
+## License
+
+The code (`scripts/`, and the HTML, CSS, and JS of `index.html`) is under the [MIT License](LICENSE). The FAQ text (`src/faq.txt`, and the same text inside `index.html`) is © 2008 Patrick Coffman and is not covered by that license.

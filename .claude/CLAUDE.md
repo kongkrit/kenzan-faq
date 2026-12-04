@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Guidance for Claude Code in this repository. README.md, imported below, covers what the project is, the commands, the file layout, and the dev setup; this file adds what only Claude needs.
+Guidance for Claude Code in this repository. README.md, imported below, holds what both people and Claude need; this file adds what only Claude needs.
 
 @../README.md
 
@@ -116,4 +116,4 @@ Goal: as simple as possible, without saying anything false.
 - Keep build logic in `build.py` and presentation in `template.html`. Commit `index.html` together with the sources that produced it.
 - After every change, run the build and `check.py --browser`, and look at a screenshot of anything visual you touched. After a change to parsing or to the art and join rules, also compare the monospace report and the join counts (currently 5,585 joins and 273 hyphen joins) with a run from before the change.
 - If you change a default (size, width, font, Wrap, or menu cap), update `check.py` and this file, and bump the version suffix of its localStorage key; otherwise old saved values hide the new default.
-- **One home per fact.** README.md holds what the project is, the commands, the layout, and the dev setup; this file holds the owner's requirements, behavior, parsing rules, and conventions; `.claude/skills/wrapup/SKILL.md` holds how handoffs work; config files (`settings.json`, `.gitattributes`, and `:root` in `template.html`) hold their own values. Anywhere else, link to the home instead of restating it. `.claude/PROGRESS.md` is a dated snapshot and exempt.
+- **One home per fact.** README.md holds what the project is, the commands, the layout, the dev setup, and what the license covers; this file holds the owner's requirements, behavior, parsing rules, and conventions; `.claude/skills/wrapup/SKILL.md` holds how handoffs work; config files (`settings.json`, `.gitattributes`, and `:root` in `template.html`) hold their own values. Anywhere else, link to the home instead of restating it. `.claude/PROGRESS.md` is a dated snapshot and exempt.
