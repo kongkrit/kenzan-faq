@@ -103,6 +103,12 @@ def check_in_browser(browser, page, width, height, shots, fail):
     prop = frame.evaluate("document.querySelector('main').classList.contains('prop')")
     if font != "18px" or max_width != "960px" or not prop:
         fail.append(f"{size}: defaults wrong (font {font}, max-width {max_width}, proportional {prop})")
+    # a raw "#" in the favicon's data URI would cut the SVG short and break it
+    icon = frame.evaluate("""() => new Promise(done => { const img = new Image();
+      img.onload = () => done(img.naturalWidth > 0); img.onerror = () => done(false);
+      img.src = document.querySelector('link[rel=icon]').href; })""")
+    if not icon:
+        fail.append(f"{size}: favicon does not load")
     # the tab strip shrinks and scrolls before the tools on the right run off the screen
     right = frame.evaluate("document.querySelector('#next').getBoundingClientRect().right")
     if right > width:

@@ -70,6 +70,7 @@ Goal: as simple as possible, without saying anything false.
 - **Wrap** (the Text Wrapping row, first in the settings popup): on by default. It reflows hard-wrapped prose into full-width paragraphs and keeps paragraph indents and hanging indents. Original turns it off and shows the original 80-column lines. Switching keeps the reading position.
 - **Saved state** in localStorage (when available): `kenzan-pos` (last section), `kenzan-wrap-v2`, and `kenzan-display-v2`.
 - **Links:** the original Table of Contents in the intro is turned into links to the headings.
+- **Favicon:** "K!" as an SVG data URI in the `<head>` of `template.html`. Its colors are copies of `:root`, so change them together.
 
 ## How build.py parses the text
 
