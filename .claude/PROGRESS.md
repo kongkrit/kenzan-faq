@@ -1,26 +1,22 @@
 # PROGRESS
 
 Session handoff for this project. Written by `/wrapup`; auto-loaded into context at session start.
-Covers the work after `8ed5ad0`; earlier handoffs: `git log --follow -p -- .claude/PROGRESS.md`.
+Covers the work after `61d7f70`; earlier handoffs: `git log --follow -p -- .claude/PROGRESS.md`.
 
 ## What we did
-- Ran the Debian 13 check on the dev VM: `uv run scripts/build.py` rebuilt `index.html` byte-identical to the committed one, the plain `playwright install chromium` worked without `--with-deps`, and `check.py --browser` passed with the same numbers as on Windows. The finding is recorded in README's "Build and check".
-- Gave every fact in the Markdown docs a single source of truth:
-  - `README.md` now holds what the project is, the commands, the layout, and the dev setup. `.claude/CLAUDE.md` imports it with `@../README.md` and keeps only the owner's requirements, behavior, parsing rules, limitations, and conventions. `.claude/skills/wrapup/SKILL.md` holds how handoffs work, and config files hold their own values.
-  - Removed CLAUDE.md's "What this is", "Layout", "Commands", and "Development environment" sections, after merging their extra detail into README: the `--shots` command, a layout row per tracked file, the full `pip` ban list, and `uv run <cmd>`.
-  - Merged the repeats inside CLAUDE.md: line endings, the `index.html` rule, the default-bump rule, and the after-change checks. Dropped its copies of the `settings.json` values and the palette name list.
-  - Added a "One home per fact" convention that records the map.
-  - The owner chose to keep the owner-requested numbers in CLAUDE.md (settings table, 250 ms, `MAX_MARKS`, join thresholds, expected counts) as the spec the code is checked against.
-- Added `xxhash` (installed on the VM, 0.8.3) to README's apt install line.
+- Checked `src/faq.txt` for copyright, permission, or hosting terms. It has none, only the author's email on line 5 and a mention of GameFAQs. Copyright is automatic, so the text is all rights reserved by default.
+- Added `LICENSE`, the standard MIT text (`Copyright (c) 2026 kongkrit`), for the code only.
+- Added a `## License` section to `README.md`. It says the license covers `scripts/` and the page's HTML, CSS, and JS, and that the FAQ text is © 2008 Patrick Coffman and not covered. The README intro now links there instead of restating ownership, and the Layout table lists `LICENSE`.
+- In `.claude/CLAUDE.md`, README's contents are now listed only in the "One home per fact" bullet, which also names the license section; the intro line no longer repeats the list.
 
 ## Current state
-- Verified on Debian 13 (uv 0.12.18, Python 3.13.5, Chromium 159): `index.html` byte-identical, `check.py --browser` passes at 1280x800, 1920x1080, and 390x844 (5,585 joins, 273 hyphen joins, menu 92.0%, find 15/26), and the screenshots render correctly. This VM may already have had Chromium's system libraries, so a fresh trixie install is still untested.
-- The `@../README.md` import works: a headless `claude -p` session with tools disabled quoted text that exists only in README.
-- `8ed5ad0` is pushed. This handoff's commit is on `main`, not pushed.
-- `kongkrit/kenzan-faq` is already a public repo, so `src/faq.txt` and `index.html` are already publicly visible on GitHub. GitHub Pages is still off (the Pages API returns 404).
+- `61d7f70` and `284b99e` are pushed. This handoff's commit is on `main`, not pushed.
+- GitHub detects the repo's license as MIT (`gh api repos/{owner}/{repo}/license`).
+- After the license change, `index.html` rebuilt byte-identical and `check.py --browser` passes.
 
 ## Next steps
 - Enable GitHub Pages (Settings → Pages → Deploy from a branch → `main` / root; free plans need a public repo), then check <https://kongkrit.github.io/kenzan-faq/>.
+- Ask Patrick Coffman for permission to repost the FAQ (email on line 5 of `src/faq.txt`; the address dates from 2008 and may no longer work). If he agrees, say so in README's License section.
 
 ## Open questions
 - The FAQ has no license or reposting terms, and publishing it on Pages redistributes Patrick Coffman's work. The owner hasn't decided whether that's acceptable.
