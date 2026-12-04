@@ -50,9 +50,10 @@ Goal: as simple as possible, without saying anything false.
 
 ## Current behavior (all requested by the owner)
 
-**Top bar, left to right:** brand (click = back to top), section tabs, breadcrumb, settings gear, Find box, ↑ ↓ buttons, and Wrap toggle. A 2px progress line runs along the bottom of the bar.
+**Top bar, left to right:** brand (click = back to top), section tabs, breadcrumb, settings gear, Find box, and ↑ ↓ buttons. A 2px progress line runs along the bottom of the bar. When the bar is too narrow (under about 1,180px wide), the breadcrumb gives up its space first, then the tab strip scrolls sideways (mouse wheel or trackpad; its scrollbar is hidden), so the tools on the right always stay visible.
 
-- **Tabs:** Contents, 1 Intro, 2 Basics, 3 Story, 4 Quick Story, 5 Appendices, 6 Extras, 7 Glossary, and 8 Thanks (short labels from `SHORT` in `build.py`). Clicking a tab opens a dropdown with the section plus its level 2, 3, and 4 headings. The per-girl sub-headings in 5d (DRINKS, FOOD, GIFTS, and so on) are left out on purpose. The tab for the current section gets an accent underline.
+- **Tabs:** Contents, 1 Intro, 2 Basics, 3 Story, 4 Quick Story, 5 Appendices, b-d Side, e-h Games, i-k Lists, 6 Extras, 7 Glossary, and 8 Thanks (short labels from `SHORT` in `build.py`, the three extra ones from `APPENDIX_TABS`). Clicking a tab opens a dropdown with the section plus its level 2, 3, and 4 headings, scrolled to the current heading. The per-girl sub-headings in 5d (DRINKS, FOOD, GIFTS, and so on) are left out on purpose. The tab for the current section gets an accent underline.
+- **Extra Appendices tabs:** the full 5 Appendices menu has 81 rows, so reaching 5b to 5k means scrolling down past 5a. b-d Side, e-h Games, and i-k Lists open the same menu (5. heading first) but starting at 5b, 5e, or 5i and running to the end of section 5. They always open at their first row, never scrolled to the current heading; scrolling down from there is fine. The underline goes to the tab whose label covers the current heading (5c → b-d Side, 5k → i-k Lists); for 5a and the 5. heading it stays on 5 Appendices.
 - **Dropdown height:** a long menu is capped at **92% of the screen height**: `max-height: min(92dvh, calc(100dvh - var(--bar) - 12px))`, with a `vh` fallback line. Short menus size to fit.
 - **Breadcrumb:** shows the deepest current heading. Hover shows the full path in a tooltip.
 - **Find:** case-insensitive. Needs 2 or more characters, with a 250 ms debounce. Matches are wrapped in `<mark>`, with a 5,000-match cap (`MAX_MARKS`). The count shows as "15/26". Enter = next, Shift+Enter = previous, Esc = clear, `/` = jump to the box.
@@ -60,12 +61,13 @@ Goal: as simple as possible, without saying anything false.
 
   | Setting | Default | Step | Range |
   |---|---|---|---|
+  | Text wrapping | Wrap | n/a | Original or Wrap |
   | Text size | 18px | 1px | 9 to 24px |
   | Max width | 60rem | 5rem | 30 to 125rem |
   | Font type | Proportional | n/a | Proportional or Monospace |
 
   Headings are sized in `em`, so they follow the text size.
-- **Wrap:** on by default. It reflows hard-wrapped prose into full-width paragraphs and keeps paragraph indents and hanging indents. Toggling keeps the reading position.
+- **Wrap** (the Text Wrapping row, first in the settings popup): on by default. It reflows hard-wrapped prose into full-width paragraphs and keeps paragraph indents and hanging indents. Original turns it off and shows the original 80-column lines. Switching keeps the reading position.
 - **Saved state** in localStorage (when available): `kenzan-pos` (last section), `kenzan-wrap-v2`, and `kenzan-display-v2`.
 - **Links:** the original Table of Contents in the intro is turned into links to the headings.
 

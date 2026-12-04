@@ -37,16 +37,16 @@ a:hover { text-decoration: underline; }
   font-size: 12.5px;
 }
 #brand { font-weight: 600; color: var(--text); white-space: nowrap; padding: 0 6px 0 2px; cursor: pointer; background: none; border: 0; font: inherit; }
-#tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 0 0 auto; min-width: 0; }
+#tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 0 1 auto; min-width: 0; }
 #tabs::-webkit-scrollbar { display: none; }
 .tab {
   background: none; border: 0; color: var(--muted); font: inherit; white-space: nowrap;
-  height: calc(var(--bar) - 8px); padding: 0 8px; border-radius: 5px; cursor: pointer;
+  height: calc(var(--bar) - 8px); padding: 0 5px; border-radius: 5px; cursor: pointer;
 }
 .tab:hover, .tab.open { background: var(--recent); color: var(--text); }
 .tab.cur { color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); }
 .tab .n { opacity: .6; margin-right: 4px; font-variant-numeric: tabular-nums; }
-#crumb { flex: 1 1 auto; min-width: 0; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; border-left: 1px solid var(--line); }
+#crumb { flex: 1 1 0; min-width: 0; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-left: 6px; border-left: 1px solid var(--line); }
 #tools { display: flex; align-items: center; gap: 4px; }
 #settings-btn { display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
 #settings-btn svg { width: 14px; height: 14px; }
@@ -70,7 +70,8 @@ a:hover { text-decoration: underline; }
   background: var(--bg); color: var(--text); border: 1px solid var(--line); outline: none;
 }
 #find:focus { border-color: var(--accent); }
-#count { color: var(--muted); min-width: 42px; text-align: right; font-variant-numeric: tabular-nums; }
+#count { color: var(--muted); font-variant-numeric: tabular-nums; }
+#count:empty { display: none; }  /* no blank gap before ↑ until there is a count */
 .btn {
   height: 22px; min-width: 24px; padding: 0 6px; border-radius: 5px; cursor: pointer; font: inherit;
   background: none; color: var(--muted); border: 1px solid var(--line);
@@ -121,12 +122,11 @@ mark.hit { outline: 2px solid var(--gap); }
 
 @media (max-width: 760px) {
   #crumb { display: none; }
-  #tabs { flex: 0 1 auto; }
   #find { width: 110px; }
   section.top { padding: 4px 12px 14px; }
   main { padding-left: 8px; padding-right: 8px; }
 }
-@media (max-width: 480px) { #brand { display: none; } #count { min-width: 0; } }
+@media (max-width: 480px) { #brand { display: none; } }
 </style>
 </head>
 <body>
@@ -140,12 +140,14 @@ mark.hit { outline: 2px solid var(--gap); }
     <span id="count"></span>
     <button class="btn" id="prev" title="Previous match (Shift+Enter)">↑</button>
     <button class="btn" id="next" title="Next match (Enter)">↓</button>
-    <button class="btn" id="wrap-btn" title="Reflow text into full-width paragraphs (maps and tables stay as-is)">Wrap</button>
   </div>
   <div id="progress"></div>
 </nav>
 <div id="menu" role="menu"></div>
 <div id="settings" role="dialog" aria-label="Display settings">
+  <div class="lbl">Text Wrapping:</div>
+  <div class="row"><button class="btn" data-act="original" title="The FAQ's original 80-column lines">Original</button><button class="btn" data-act="wrap" title="Reflow text into full-width paragraphs (maps and tables stay as-is)">Wrap</button></div>
+  <hr>
   <div class="lbl">Text Size: <b id="size-value"></b></div>
   <div class="row"><button class="btn" data-act="smaller">Smaller</button><button class="btn" data-act="size-default">Default</button><button class="btn" data-act="larger">Larger</button></div>
   <hr>
@@ -169,7 +171,8 @@ mark.hit { outline: 2px solid var(--gap); }
   const $ = s => document.querySelector(s);
   const tabs = $('#tabs'), menu = $('#menu'), crumb = $('#crumb'), main = $('#main');
   const settings = $('#settings'), settingsBtn = $('#settings-btn');
-  const findBox = $('#find'), countEl = $('#count'), wrapBtn = $('#wrap-btn');
+  const findBox = $('#find'), countEl = $('#count');
+  const btn = act => settings.querySelector(`[data-act="${act}"]`);  // a settings popup button
   // in the sandboxed about:srcdoc preview, localStorage may be missing or throw
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -216,8 +219,10 @@ mark.hit { outline: 2px solid var(--gap); }
     menu.style.top = (r.bottom + 4) + 'px';
     menu.style.left = Math.max(6, Math.min(r.left, innerWidth - w - 6)) + 'px';
     openIdx = i;
+    // Scroll to the current heading, except in the extra Appendices tabs (they don't own their
+    // 5. heading): those exist to show their first row without scrolling.
     const cur = menu.querySelector('a.cur');
-    if (cur) cur.scrollIntoView({ block: 'center' });
+    if (cur && topOf[sec.id] === i) cur.scrollIntoView({ block: 'center' });
   }
   function closeMenu() {
     menu.classList.remove('show');
@@ -237,6 +242,12 @@ mark.hit { outline: 2px solid var(--gap); }
   });
   addEventListener('resize', () => { closeMenu(); measure(); });
   tabs.addEventListener('scroll', closeMenu);
+  // the tab strip's scrollbar is hidden, so a mouse wheel scrolls it sideways when it doesn't fit
+  tabs.addEventListener('wheel', e => {
+    if (tabs.scrollWidth <= tabs.clientWidth || !e.deltaY) return;
+    e.preventDefault();
+    tabs.scrollLeft += e.deltaY;
+  }, { passive: false });
 
   function go(id) {
     const el = document.getElementById(id);
@@ -255,8 +266,11 @@ mark.hit { outline: 2px solid var(--gap); }
 
   /* ---- current section tracking ---- */
   const ancestorsOf = {}, topOf = {}, labelOf = {};  // by heading id: ancestor titles, tab index, title
-  NAV.forEach((sec, i) => flatten(sec).forEach(n => {
-    topOf[n.id] = i; labelOf[n.id] = n.t;
+  // The extra Appendices tabs repeat the 5. heading (row 0) and the later subsections: the heading
+  // stays with the first tab that lists it, and a subsection goes to the last one, whose label names it.
+  NAV.forEach((sec, i) => flatten(sec).forEach((n, k) => {
+    if (k > 0 || !(n.id in topOf)) topOf[n.id] = i;
+    labelOf[n.id] = n.t;
   }));
   (function walk(list, chain) {
     list.forEach(n => { ancestorsOf[n.id] = chain; walk(n.c, chain.concat(n.t)); });
@@ -293,11 +307,11 @@ mark.hit { outline: 2px solid var(--gap); }
   /* ---- wrap toggle ---- */
   function setWrap(on) {
     document.body.classList.toggle('wrap', on);
-    wrapBtn.classList.toggle('on', on);
+    btn('original').classList.toggle('on', !on);
+    btn('wrap').classList.toggle('on', on);
     store.set('kenzan-wrap-v2', on ? '1' : '0');
     measure();
   }
-  wrapBtn.addEventListener('click', () => keepPlace(() => setWrap(!document.body.classList.contains('wrap'))));
 
   /* ---- find ---- */
   // Stop marking after this many: a common 2-letter term ("th") matches tens of thousands of times,
@@ -376,6 +390,8 @@ mark.hit { outline: 2px solid var(--gap); }
   try { Object.assign(display, JSON.parse(store.get('kenzan-display-v2') || '{}')); } catch (e) {}
   const clamp = (v, o) => Math.min(o.max, Math.max(o.min, Math.round(v * 10) / 10));
   const ACTIONS = {
+    'original': () => setWrap(false),
+    'wrap': () => setWrap(true),
     'smaller': () => { display.fs = clamp(display.fs - SIZE.step, SIZE); },
     'size-default': () => { display.fs = SIZE.def; },
     'larger': () => { display.fs = clamp(display.fs + SIZE.step, SIZE); },
@@ -388,9 +404,10 @@ mark.hit { outline: 2px solid var(--gap); }
   function keepPlace(fn) {
     // Keep the reading position while fn() changes the layout: note which block sits under a line
     // Y px into the view and how far down that block the line falls (0 = its top, 1 = its bottom),
-    // then scroll so the same point of the block is back under that line.
+    // then scroll so the same point of the block is back under that line. elementsFromPoint (all
+    // layers) looks past the settings popup, which covers that point on a phone.
     const Y = 70;
-    const el = document.elementFromPoint(innerWidth / 2, Y);
+    const el = document.elementsFromPoint(innerWidth / 2, Y).find(e => main.contains(e));
     const box = el && el.closest('pre, .hd');
     let frac = 0;
     if (box) { const r = box.getBoundingClientRect(); frac = (Y - r.top) / (r.height || 1); }
@@ -404,7 +421,6 @@ mark.hit { outline: 2px solid var(--gap); }
     main.classList.toggle('prop', display.prop);
     $('#size-value').textContent = display.fs + 'px' + (display.fs === SIZE.def ? ' (default)' : '');
     $('#width-value').textContent = display.mw + 'rem' + (display.mw === WIDTH.def ? ' (default)' : '');
-    const btn = act => settings.querySelector(`[data-act="${act}"]`);
     btn('smaller').disabled = display.fs <= SIZE.min;
     btn('larger').disabled = display.fs >= SIZE.max;
     btn('narrower').disabled = display.mw <= WIDTH.min;

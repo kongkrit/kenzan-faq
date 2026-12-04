@@ -17,6 +17,9 @@ TOP = {"id": "top", "t": "Title, Notes, and Contents", "l": 1, "s": "Contents", 
 # Short tab labels for the top-level sections.
 SHORT = {"1": "Intro", "2": "Basics", "3": "Story", "4": "Quick Story", "5": "Appendices",
          "6": "Extras", "7": "Glossary", "8": "Thanks"}
+# Section 5's menu (81 rows) is taller than the screen, so these extra tabs open it partway down:
+# each lists the subsections from the one named here to the end. {subsection id: (tab number, tab label)}
+APPENDIX_TABS = {"s5b": ("b-d", "Side"), "s5e": ("e-h", "Games"), "s5i": ("i-k", "Lists")}
 # Sections where rating lines like '1. ***-   +1' are forced to monospace.
 MONO_LINES = {"s5d-III": re.compile(r"[123]\.\s[*-]")}
 HEADING_TAG = {1: "h2", 2: "h3", 3: "h4", 4: "h5"}
@@ -91,6 +94,17 @@ def build_nav(headings):
         if level < 4:
             parents[level - 1:] = [node] + [None] * (3 - level)
     return nav, ids
+
+
+def add_appendix_tabs(nav):
+    """Return the tab list: nav with APPENDIX_TABS inserted after section 5. Each tab is a copy of
+    section 5, so its menu still opens with the 5. heading, but lists only the later subsections."""
+    k = next(i for i, sec in enumerate(nav) if sec["n"] == "5")
+    sec = nav[k]
+    starts = [c["id"] for c in sec["c"]]
+    extra = [{**sec, "n": n, "s": s, "c": sec["c"][starts.index(start):]}
+             for start, (n, s) in APPENDIX_TABS.items()]
+    return nav[:k + 1] + extra + nav[k + 1:]
 
 
 def split_chunks(lines):
@@ -224,7 +238,7 @@ def main():
     toc_ids = {tidy(text): ids[i] for i, (level, text) in headings.items() if level < 4}
     body = render_body(lines, headings, rules, ids, toc_ids)
     # "<\/" keeps a "</script>" in a heading from ending the page's script element early
-    nav_json = json.dumps([TOP] + nav, ensure_ascii=True).replace("</", "<\\/")
+    nav_json = json.dumps([TOP] + add_appendix_tabs(nav), ensure_ascii=True).replace("</", "<\\/")
     page = TEMPLATE.read_text(encoding="utf-8").replace("/*NAV*/null", nav_json).replace("<!--BODY-->", body)
     OUT.write_text(page, encoding="utf-8", newline="\n")
     print("headings:", len(headings), "nav top:", len(nav) + 1, "bytes:", OUT.stat().st_size)
