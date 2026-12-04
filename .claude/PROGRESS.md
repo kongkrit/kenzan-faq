@@ -1,18 +1,29 @@
 # PROGRESS
 
 Session handoff for this project. Written by `/wrapup`; auto-loaded into context at session start.
-Covers the work after `61d7f70`; earlier handoffs: `git log --follow -p -- .claude/PROGRESS.md`.
+Covers the work after `ffbba47`; earlier handoffs: `git log --follow -p -- .claude/PROGRESS.md`.
 
 ## What we did
-- Checked `src/faq.txt` for copyright, permission, or hosting terms. It has none, only the author's email on line 5 and a mention of GameFAQs. Copyright is automatic, so the text is all rights reserved by default.
-- Added `LICENSE`, the standard MIT text (`Copyright (c) 2026 kongkrit`), for the code only.
-- Added a `## License` section to `README.md`. It says the license covers `scripts/` and the page's HTML, CSS, and JS, and that the FAQ text is © 2008 Patrick Coffman and not covered. The README intro now links there instead of restating ownership, and the Layout table lists `LICENSE`.
-- In `.claude/CLAUDE.md`, README's contents are now listed only in the "One home per fact" bullet, which also names the license section; the intro line no longer repeats the list.
+- Added three Appendices shortcut tabs after 5 Appendices: b-d Side, e-h Games, and i-k Lists (`APPENDIX_TABS` and `add_appendix_tabs()` in `build.py`). Each opens the Appendices menu from 5b, 5e, or 5i to the end of section 5, always at its first row. The underline goes to the tab whose label covers the current heading. 5 Appendices itself is unchanged.
+- The owner's rationale: don't make the reader scroll past 5a to reach a later appendix; scrolling further down from there is fine. The owner kept the 92% menu cap (736px on an 800px-tall window) after seeing the numbers. They turned down three alternatives: a 3- or 4-tab split sized to fit without scrolling, a non-clickable "5 Appendices" label, and one combined "5 Appendices - a Missions" tab.
+- Found and fixed a bar overflow: on windows 761 to 1,132px wide, Find, ↑ ↓, and Wrap ran past the right edge. Now the breadcrumb gives up its space first, then the tab strip scrolls sideways (mouse wheel or trackpad).
+- Tightened the bar: tab side padding went from 8px to 5px, and the Find match count no longer reserves 42px when empty.
+- Moved the Wrap toggle from the bar into the settings popup, as a first "Text Wrapping:" row with Original and Wrap buttons. It keeps the same localStorage key (`kenzan-wrap-v2`) and default.
+- `keepPlace()` now uses `elementsFromPoint`, so it sees past the settings popup. On phones the popup covered the point it reads, so every popup setting change lost the reading position.
+- `check.py` gained these checks:
+  - the Side menu starts at 5b
+  - the underline follows the rule above
+  - Side opens at its first row while 5k is being read
+  - the ↓ button is never cut off
+  - Original keeps the reading position
+  
+  It also runs at a new size, 1024×768.
+- `.claude/CLAUDE.md` now covers the extra tabs, the top bar's narrow-window behavior, and the Text Wrapping setting.
 
 ## Current state
-- `61d7f70` and `284b99e` are pushed. This handoff's commit is on `main`, not pushed.
-- GitHub detects the repo's license as MIT (`gh api repos/{owner}/{repo}/license`).
-- After the license change, `index.html` rebuilt byte-identical and `check.py --browser` passes.
+- `ffbba47` is pushed. This session's work is in a `feat:` commit followed by this handoff's commit, both on `main` and not pushed.
+- `check.py --browser` passes at 1280×800, 1920×1080, 1024×768, and 390×844. The page text (`<main>`), joins (5,585 / 273), and monospace report are byte-identical to before.
+- The whole bar fits without scrolling the tab strip on windows at least about 1,180px wide.
 
 ## Next steps
 - Enable GitHub Pages (Settings → Pages → Deploy from a branch → `main` / root; free plans need a public repo), then check <https://kongkrit.github.io/kenzan-faq/>.
